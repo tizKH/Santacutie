@@ -359,8 +359,8 @@ const num = n => S.lang === 'bn' ? String(n).replace(/\d/g, d => '০১২৩�
 // ---------- sound
 const SND = 'jump throw good combo wrong coal hit cookie carrot poof steal click tick win lose city hi ho merry ouch yum oops thief go'.split(' ');
 const SPOKEN = new Set('hi ho merry ouch yum oops thief go'.split(' ')), LOOP = 64 * 4 * 60 / 184;
-const raw = {}, buf = {}; let A, gM, gS, gV, nextLoop = 0, songs = [], voiceEnd = 0, loaded = 0;
-const files = [...SND, 'music'].map(n => Promise.resolve().then(() => Uint8Array.from(atob(AUDIO[n]), c => c.charCodeAt(0)).buffer).then(b => { raw[n] = b; if (A) decode(n); }).catch(() => { }).finally(() => { loaded++; if ($('bKnock').disabled) $('bKnock').textContent = `${L.load} ${num(Math.round(loaded / (SND.length + 1) * 100))}%`; }));
+const raw = {}, buf = {}; let no3d = false, A, gM, gS, gV, nextLoop = 0, songs = [], voiceEnd = 0, loaded = 0;
+const files = [...SND, 'music'].map(n => Promise.resolve().then(() => Uint8Array.from(atob(AUDIO[n]), c => c.charCodeAt(0)).buffer).then(b => { raw[n] = b; if (A) decode(n); }).catch(() => { }).finally(() => { loaded++; if ($('bKnock').disabled && !no3d) $('bKnock').textContent = `${L.load} ${num(Math.round(loaded / (SND.length + 1) * 100))}%`; }));
 const decode = n => A.decodeAudioData(raw[n]).then(b => buf[n] = b).catch(() => { });
 async function audioOn() {
   if (!A) {
@@ -383,7 +383,7 @@ function band() {                               // the song overlaps itself at t
 }
 
 // ---------- stage
-let rd; try { rd = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch { $('bKnock').textContent = 'This game needs WebGL'; throw new Error('no webgl'); }
+let rd; try { rd = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch { no3d = true; const k = $('bKnock'); k.textContent = S.lang === 'bn' ? 'এই ব্রাউজারে 3D চলছে না। Chrome-এ খুলে দেখো।' : '3D is off in this browser. Try opening the game in Chrome.'; k.style.cssText = 'font-size:19px;max-width:88vw;animation:none'; throw new Error('no webgl'); }
 rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.12; rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
 let dpr = Math.min(devicePixelRatio || 1, 2);
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(52, 1, .1, 700); sc.fog = new THREE.Fog('#7f7fd6', 50, 185);
